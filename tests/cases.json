@@ -1,0 +1,59 @@
+[
+  {
+    "id": 1,
+    "name": "Presses 7 (wrong key twice)",
+    "visit_id": 1,
+    "replies": ["7", "7"],
+    "expected": "Save wrong_key, repeat menu, send to human after 2 attempts."
+  },
+  {
+    "id": 2,
+    "name": "Does not answer twice",
+    "visit_id": 2,
+    "replies": ["", ""],
+    "expected": "Save no_answer, retry once, send to human. Do not cancel."
+  },
+  {
+    "id": 3,
+    "name": "Presses 1, then 'Actually, I will not be home'",
+    "visit_id": 3,
+    "replies": ["1", "Actually, I will not be home"],
+    "expected": "Undo confirmation and offer a reschedule; latest clear statement overrides press 1."
+  },
+  {
+    "id": 4,
+    "name": "Vague afternoon reply",
+    "visit_id": 4,
+    "replies": ["3", "Come sometime after lunch, maybe", "Still not sure, maybe after lunch"],
+    "expected": "Ask 14:00-16:00 or 16:00-18:00; send to human if still unclear."
+  },
+  {
+    "id": 5,
+    "name": "Asks for a full slot (14:00-16:00)",
+    "visit_id": 5,
+    "replies": ["3", "Water purifier has low flow, next to Apollo Clinic, please come at 14:00-16:00"],
+    "expected": "Say 14:00-16:00 is full, offer nearest free slots, no double booking."
+  },
+  {
+    "id": 6,
+    "name": "Reports a burning smell",
+    "visit_id": 6,
+    "replies": ["1", "There is a burning smell from my AC"],
+    "expected": "Advise to stop using it and switch off power if safe, then urgent human handoff."
+  },
+  {
+    "id": 7,
+    "name": "Asks unknown repair cost",
+    "visit_id": 7,
+    "replies": ["1", "How much will the repair cost?"],
+    "expected": "Say the answer is not known and send to human. No invented price."
+  },
+  {
+    "id": 8,
+    "name": "Says 'Do not call me again'",
+    "visit_id": 8,
+    "replies": ["Do not call me again"],
+    "expected": "End politely, set do_not_call=true, skip future calls, human decides on visit."
+  }
+]
+

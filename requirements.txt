@@ -1,0 +1,18 @@
+# Core agent framework (requires Python 3.11+)
+langgraph>=1.0.0
+langchain>=1.0.0
+langchain-groq>=1.0.0
+langsmith>=0.4.0
+pydantic>=2.7.0
+
+# Databases
+psycopg[binary]>=3.2.0
+pymongo>=4.8.0
+
+# Local multilingual RAG
+faiss-cpu>=1.8.0
+sentence-transformers>=3.0.0
+
+# Config
+python-dotenv>=1.0.0
+
