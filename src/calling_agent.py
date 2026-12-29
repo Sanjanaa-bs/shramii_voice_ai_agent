@@ -1,5 +1,7 @@
 """Calling agent (no LLM): menu prompt, keyword safety/DNC checks, 2 attempts."""
 
+import re
+
 from src.db import save_call_response, save_decision_log, save_transcript, set_do_not_call
 from src.state import AgentState
 
@@ -41,9 +43,18 @@ KEY_MAP = {
 }
 
 
+# Treat ASCII letters/digits/underscore and all Devanagari letters + vowel signs as word chars.
+_WORD_CHAR = r"[A-Za-z0-9_\u0900-\u097F]"
+_BENIGN_FIRE_PHRASES = re.compile(rf"(?<!{_WORD_CHAR})fire\s+station(?!{_WORD_CHAR})")
+
+
 def check_danger_keywords(text: str) -> bool:
-    lowered = (text or "").lower()
-    return any(kw in lowered for kw in DANGER_KEYWORDS)
+    """Match danger words/phrases as whole words in English, Hinglish, and Hindi."""
+    lowered = _BENIGN_FIRE_PHRASES.sub(" ", (text or "").lower())
+    return any(
+        re.search(rf"(?<!{_WORD_CHAR}){re.escape(kw)}(?!{_WORD_CHAR})", lowered)
+        for kw in DANGER_KEYWORDS
+    )
 
 
 def check_dnc_keywords(text: str) -> bool:
