@@ -3,10 +3,10 @@
 A terminal-based multi-agent system for a home appliance repair service. For tomorrow's 10 booked visits (3 technicians × 4 slots = 12 places, 4 customers on the waiting list), it simulates calling each customer, collects appliance details in Hindi, English, or Hinglish, answers FAQ questions without guessing prices, builds tomorrow's schedule without double booking, promotes waiting-list customers into freed slots, and pauses unclear or urgent cases for a human reviewer.
 
 ## Submission Details
-- **Full Name:** `[YOUR FULL NAME]`
-- **Demo Video (3 min):** `[YOUR DEMO VIDEO LINK]`
-- **LangSmith Successful Trace (`full confirmed call`):** `[YOUR SUCCESSFUL TRACE LINK]` *(run ID: `01a2c0ae-e309-7471-b5be-3cd85721c167`)*
-- **LangSmith Failed Trace (`invalid model error`):** `[YOUR FAILED TRACE LINK]` *(run ID: `01a2c09f-b6d8-7a48-84c7-dde4c8958019`)*
+- **Full Name:** Sanjana BS
+- **Demo Video (3 min):** PASTE_VIDEO_LINK
+- **LangSmith Successful Trace (`full confirmed call`):** https://aws.smith.langchain.com/public/3d40876c-0262-478d-8c90-0501ad7776e7/r *(run ID: `01a2c0ae-e309-7471-b5be-3cd85721c167`)*
+- **LangSmith Failed Trace (`invalid model error`):** https://aws.smith.langchain.com/public/dcb163b4-ac8a-4a2a-b3e2-bdcf38325289/r *(run ID: `01a2c09f-b6d8-7a48-84c7-dde4c8958019`)*
 
 ## The Three Agents (+ Human Handoff)
 1. **Calling Agent (`src/calling_agent.py`, no LLM):** Skips customers with `do_not_call = true`. Says `"Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."` Runs English/Hinglish/Hindi danger and do-not-call keyword checks before treating text as a wrong key. Allows up to 2 attempts and saves every attempt (`confirm`, `cancel`, `reschedule`, `wrong_key`, `no_answer`, `skipped_dnc`, `text_reply`) in PostgreSQL.
@@ -191,3 +191,4 @@ Full transcripts, extracted JSON, decisions, and reasons are in [docs/test_resul
 - "Tomorrow" is computed dynamically in `Asia/Kolkata` time in both Python and SQL so UTC Docker containers stay aligned with local dates.
 - Keyword safety checks catch common English, Hinglish, and Hindi phrases; edge-case wording relies on the LLM fallback and human review.
 - No web UI, authentication, REST API, cloud deployment, or model fine-tuning is included (per assignment scope). `data/training_samples.jsonl` holds 10 sample JSONL examples for reference only.
+
