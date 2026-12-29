@@ -27,13 +27,20 @@ def get_pg_dsn() -> str:
     user = os.getenv("POSTGRES_USER", "shramii")
     password = os.getenv("POSTGRES_PASSWORD", "shramii_dev")
     host = os.getenv("POSTGRES_HOST", "localhost")
+    # Docker binds 127.0.0.1:5432; using IPv4 skips Windows' ~2s IPv6 ::1 fallback delay.
+    if host == "localhost":
+        host = "127.0.0.1"
     port = os.getenv("POSTGRES_PORT", "5432")
     dbname = os.getenv("POSTGRES_DB", "shramii_voice")
     return f"postgresql://{user}:{password}@{host}:{port}/{dbname}"
 
 
 def get_pg_conn() -> psycopg.Connection:
-    return psycopg.connect(get_pg_dsn(), row_factory=dict_row)
+    return psycopg.connect(
+        get_pg_dsn(),
+        row_factory=dict_row,
+        options="-c lock_timeout=5000",
+    )
 
 
 def get_mongo_db():

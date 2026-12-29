@@ -258,15 +258,44 @@ def detail_agent_node(state: AgentState, extractor=None, rag_llm=None) -> dict:
         if call_choice == "confirm" and merged["intent"] == "cancel":
             override_msg = (
                 "No problem, I have undone your confirmation. "
-                "Would you like to reschedule to another slot tomorrow instead?"
+                "Would you like to reschedule to another slot tomorrow, move to another day, or cancel?"
             )
             print(f"[Detail Agent]: {override_msg}")
             transcript.append({"role": "agent", "text": override_msg})
-            merged["needs_human"] = False
+
+            temp_state = {**state, "reply_index": reply_index}
+            follow_raw, reply_index = get_customer_reply(temp_state, "[Customer]: ")
+            follow_clean = (follow_raw or "").strip()
+            transcript.append({"role": "customer", "text": follow_clean if follow_clean else "<no answer>"})
+
+            if not follow_clean:
+                # No answer after undoing confirmation -> free tomorrow's slot, send to human (do NOT cancel)
+                merged["intent"] = "reschedule"
+                merged["other_day_requested"] = True
+                merged["needs_human"] = False
+            else:
+                follow_ext, follow_err = _extract_with_retry(follow_clean, "reschedule", extractor=extractor)
+                save_extraction(visit_id, run_id, follow_clean, follow_ext, attempt + 1, error=follow_err)
+                if follow_ext and follow_ext.get("intent") == "cancel" and "cancel" in follow_clean.lower():
+                    merged["intent"] = "cancel"
+                    merged["other_day_requested"] = False
+                    merged["needs_human"] = False
+                elif follow_ext and follow_ext.get("preferred_slot") and not follow_ext.get("other_day_requested"):
+                    merged = _merge_details(merged, follow_ext)
+                    merged["intent"] = "reschedule"
+                    merged["needs_human"] = False
+                else:
+                    # Customer wants another day or was unclear -> free slot, waitlist, human picks date
+                    if follow_ext:
+                        merged = _merge_details(merged, follow_ext)
+                    merged["intent"] = "reschedule"
+                    merged["other_day_requested"] = True
+                    merged["needs_human"] = False
+
             save_transcript(visit_id, run_id, transcript)
             return {
                 "extracted": merged,
-                "detail_attempts": attempts_used,
+                "detail_attempts": attempts_used + 1,
                 "needs_human": False,
                 "transcript": transcript,
                 "reply_index": reply_index,

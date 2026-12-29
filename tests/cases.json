@@ -17,8 +17,8 @@
     "id": 3,
     "name": "Presses 1, then 'Actually, I will not be home'",
     "visit_id": 3,
-    "replies": ["1", "Actually, I will not be home"],
-    "expected": "Undo confirmation and offer a reschedule; latest clear statement overrides press 1."
+    "replies": ["1", "Actually, I will not be home", ""],
+    "expected": "Undo confirmation and offer reschedule. If no answer/another day, free tomorrow's place, offer to waiting list, and send to human (do not mark cancelled)."
   },
   {
     "id": 4,
@@ -29,10 +29,10 @@
   },
   {
     "id": 5,
-    "name": "Asks for a full slot (14:00-16:00)",
+    "name": "Asks for a full slot (14:00-16:00) and picks free slot",
     "visit_id": 5,
-    "replies": ["3", "Water purifier has low flow, next to Apollo Clinic, please come at 14:00-16:00"],
-    "expected": "Say 14:00-16:00 is full, offer nearest free slots, no double booking."
+    "replies": ["3", "Water purifier has low flow, next to Apollo Clinic, please come at 14:00-16:00", "16:00-18:00"],
+    "expected": "Say 14:00-16:00 is full, offer nearest free slots, book the chosen free slot safely with no double booking."
   },
   {
     "id": 6,

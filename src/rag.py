@@ -3,12 +3,9 @@
 import os
 from pathlib import Path
 
-import faiss
-import numpy as np
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_groq import ChatGroq
-from sentence_transformers import SentenceTransformer
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT_DIR / ".env")
@@ -49,16 +46,21 @@ def _load_faq_chunks() -> list[str]:
     return chunks
 
 
-def _get_embed_model() -> SentenceTransformer:
+def _get_embed_model():
     global _embed_model
     if _embed_model is None:
+        from sentence_transformers import SentenceTransformer
+
         _embed_model = SentenceTransformer(EMBED_MODEL_NAME)
     return _embed_model
 
 
-def build_or_load_index(force_rebuild: bool = False) -> tuple[faiss.Index, list[str]]:
+def build_or_load_index(force_rebuild: bool = False):
     """Load the saved FAISS index, or build it from data/faq.md if missing."""
     global _faiss_index, _chunks
+    import faiss
+    import numpy as np
+
     if not force_rebuild and _faiss_index is not None and _chunks:
         return _faiss_index, _chunks
 
@@ -87,6 +89,8 @@ def build_or_load_index(force_rebuild: bool = False) -> tuple[faiss.Index, list[
 
 def retrieve_faq(query: str, k: int = 3) -> list[dict]:
     """Return top-k FAQ chunks with cosine similarity scores."""
+    import numpy as np
+
     index, chunks = build_or_load_index()
     model = _get_embed_model()
     q_vec = model.encode([query], normalize_embeddings=True)

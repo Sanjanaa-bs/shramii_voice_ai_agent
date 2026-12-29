@@ -4,6 +4,7 @@ from datetime import date
 
 from langgraph.types import interrupt
 
+from src.calling_agent import get_customer_reply
 from src.db import (
     SLOTS,
     free_schedule_place,
@@ -49,6 +50,7 @@ def decision_agent_node(state: AgentState) -> dict:
     extracted = state.get("extracted") or {}
     call_choice = state.get("call_choice")
     transcript = list(state.get("transcript", []))
+    reply_index = state.get("reply_index", 0)
 
     problem = extracted.get("problem")
     landmark = extracted.get("landmark")
@@ -65,6 +67,7 @@ def decision_agent_node(state: AgentState) -> dict:
             "reason": reason,
             "sent_to_human": sent_to_human,
             "transcript": transcript,
+            "reply_index": reply_index,
         }
 
     # 1. Urgent safety case -> keep held and escalate immediately
@@ -133,12 +136,56 @@ def decision_agent_node(state: AgentState) -> dict:
         open_in_slot = get_free_places(visit_date, slot=preferred_slot)
         if not open_in_slot:
             nearest = nearest_free_slots(preferred_slot, get_free_places(visit_date))
+            offer = ", ".join(nearest) if nearest else "none left tomorrow"
+            offer_msg = (
+                f"Slot {preferred_slot} is full. Nearest free slots: {offer}. "
+                "Please choose one of these slots, or press Enter to ask a human."
+            )
+            print(f"[Decision Agent]: {offer_msg}")
+            transcript.append({"role": "agent", "text": offer_msg})
+
+            chosen_slot = None
+            if nearest:
+                temp_state = {**state, "reply_index": reply_index}
+                raw_pick, reply_index = get_customer_reply(temp_state, "[Customer]: ")
+                pick_clean = (raw_pick or "").strip()
+                transcript.append({"role": "customer", "text": pick_clean if pick_clean else "<no answer>"})
+                for s in nearest:
+                    if s in pick_clean:
+                        chosen_slot = s
+                        break
+
+            if chosen_slot:
+                target_list = get_free_places(visit_date, slot=chosen_slot)
+                if target_list:
+                    target = target_list[0]
+                    moved = move_visit_to_place(
+                        visit_id, target["technician_id"], visit_date, chosen_slot, "rescheduled"
+                    )
+                    if moved["ok"]:
+                        update_visit_record(
+                            visit_id, "rescheduled", problem=problem, landmark=landmark, scheduled_slot=chosen_slot
+                        )
+                        wait_note = _handle_freed_place(moved["old_place"])
+                        return finish(
+                            "rescheduled",
+                            f"Requested {preferred_slot} was full; booked chosen free slot {chosen_slot} with {target['technician']}. {wait_note}",
+                            False,
+                        )
+                    update_visit_record(visit_id, "pending_human", problem=problem, landmark=landmark)
+                    update_schedule_status(visit_id, "pending_human")
+                    alt = ", ".join(moved["free_slots"]) if moved["free_slots"] else "none left tomorrow"
+                    return finish(
+                        "slot_conflict",
+                        f"DB blocked double booking ({moved['constraint']}); free slots: {alt}.",
+                        True,
+                    )
+
             update_visit_record(visit_id, "pending_human", problem=problem, landmark=landmark)
             update_schedule_status(visit_id, "pending_human")
-            offer = ", ".join(nearest) if nearest else "none left tomorrow"
             return finish(
                 "slot_full",
-                f"Slot {preferred_slot} is full; nearest free slots: {offer}. Current slot {current_slot} held.",
+                f"Slot {preferred_slot} is full; offered nearest free slots ({offer}), none chosen. Current slot {current_slot} held.",
                 True,
             )
 

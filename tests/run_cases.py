@@ -98,8 +98,11 @@ def check_case(case_id: int, out: dict, followup_dnc: dict | None = None) -> tup
     elif case_id == 3:
         verify("undone your confirmation" in transcript_text, "confirmation undone")
         verify("reschedule" in transcript_text, "reschedule offered")
-        verify(extracted.get("intent") == "cancel", f"extracted intent={extracted.get('intent')}")
-        verify(out.get("decision") == "cancelled", f"decision={out.get('decision')}")
+        verify(out.get("decision") == "move_other_day", f"decision={out.get('decision')}")
+        verify(visit_row["status"] != "cancelled", f"not marked cancelled (status={visit_row['status']})")
+        verify(sched_row is None, "tomorrow's place freed")
+        verify("arjun rao" in reason_lower, "freed place filled from waiting list (Arjun Rao)")
+        verify(out.get("sent_to_human") is True and bool(out.get("__interrupt__")), "sent to human to choose new date")
 
     elif case_id == 4:
         verify("14:00-16:00 or 16:00-18:00" in transcript_text, "asked 14:00-16:00 or 16:00-18:00")
@@ -107,10 +110,11 @@ def check_case(case_id: int, out: dict, followup_dnc: dict | None = None) -> tup
         verify(out.get("sent_to_human") is True and bool(out.get("__interrupt__")), "sent to human after still unclear")
 
     elif case_id == 5:
-        verify(out.get("decision") == "slot_full", f"decision={out.get('decision')}")
-        verify("full" in reason_lower and "16:00-18:00" in reason_lower, "said full and offered nearest free slot")
+        verify("is full" in transcript_text and "16:00-18:00" in transcript_text, "said full and offered nearest free slot")
+        verify(out.get("decision") == "rescheduled", f"decision={out.get('decision')}")
+        verify(sched_row is not None and sched_row["slot"] == "16:00-18:00", f"booked chosen slot ({sched_row})")
         verify(dup_count == 0, f"double-booked slots={dup_count}")
-        verify(out.get("sent_to_human") is True, "sent to human")
+        verify(out.get("sent_to_human") is False, "completed without human handoff")
 
     elif case_id == 6:
         verify("stop using" in transcript_text and "switch off" in transcript_text, "gave stop-using + switch-off advice")
