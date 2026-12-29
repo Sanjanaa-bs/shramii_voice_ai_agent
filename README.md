@@ -4,7 +4,6 @@ A terminal-based multi-agent system for a home appliance repair service. For tom
 
 ## Submission Details
 - **Full Name:** Sanjana BS
-- **Demo Video (3 min):** PASTE_VIDEO_LINK
 - **LangSmith Successful Trace (`full confirmed call`):** https://aws.smith.langchain.com/public/3d40876c-0262-478d-8c90-0501ad7776e7/r *(run ID: `01a2c0ae-e309-7471-b5be-3cd85721c167`)*
 - **LangSmith Failed Trace (`invalid model error`):** https://aws.smith.langchain.com/public/dcb163b4-ac8a-4a2a-b3e2-bdcf38325289/r *(run ID: `01a2c09f-b6d8-7a48-84c7-dde4c8958019`)*
 
